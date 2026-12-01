@@ -1,12 +1,7 @@
 
 <?php
 
-session_start();
-
-if (!isset($_SESSION["id_fun"])) {
-    header("Location: logar.php");
-    exit;
-}
+require_once "proteger.php";
 
 if (($_SESSION["tipo"] ?? "") !== "Supervisor") {
     header("Location: dashboard.php");
@@ -17,6 +12,8 @@ require "connection.php";
 
 $idAdministrador = (int) $_SESSION["id_fun"];
 $emailAdminBase = "admin@sigep.com";
+$tipoAcesso = $_SESSION["tipo"] ?? "Supervisor";
+$nomeUsuario = $_SESSION["nome_fun"] ?? "Usuário";
 
 if (empty($_SESSION["token_usuarios"])) {
     $_SESSION["token_usuarios"] = bin2hex(random_bytes(32));
@@ -360,6 +357,42 @@ $totalOperadores = max(0, $totalFuncionarios - $totalSupervisores);
 
     <link rel="stylesheet" href="usuarios.css">
 
+    <style>
+        .botao-suporte {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 28px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            z-index: 1000;
+            transition: 0.2s;
+        }
+
+        .botao-suporte:hover {
+            background: #1e3a8a;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 650px) {
+            .botao-suporte {
+                width: 52px;
+                height: 52px;
+                right: 18px;
+                bottom: 18px;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -418,7 +451,7 @@ $totalOperadores = max(0, $totalFuncionarios - $totalSupervisores);
 
             </nav>
 
-            <a href="logar.php" class="sair">
+            <a href="sair.php" class="sair">
                 <span class="icone-menu">↪</span>
                 <span>Sair</span>
             </a>
@@ -433,6 +466,24 @@ $totalOperadores = max(0, $totalFuncionarios - $totalSupervisores);
                     <span class="subtitulo">ADMINISTRAÇÃO</span>
                     <h2>Funcionários</h2>
                     <p>Gerencie as contas e os níveis de acesso do sistema.</p>
+                </div>
+
+                <div class="usuario-logado">
+
+                    <div class="usuario-icone">♙</div>
+
+                    <div class="usuario-informacoes">
+
+                        <span class="usuario-nome">
+                            <?= htmlspecialchars($nomeUsuario, ENT_QUOTES, "UTF-8") ?>
+                        </span>
+
+                        <span class="usuario-tipo">
+                            <?= htmlspecialchars($tipoAcesso, ENT_QUOTES, "UTF-8") ?>
+                        </span>
+
+                    </div>
+
                 </div>
 
             </header>
@@ -751,6 +802,10 @@ $totalOperadores = max(0, $totalFuncionarios - $totalSupervisores);
         </main>
 
     </div>
+
+    <a href="suporte.php" class="botao-suporte" title="Central de Suporte">
+        ?
+    </a>
 
 </body>
 

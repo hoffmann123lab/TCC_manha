@@ -1,17 +1,14 @@
 
 <?php
 
-session_start();
-
-if (!isset($_SESSION["id_fun"])) {
-    header("Location: logar.php");
-    exit;
-}
+require_once "proteger.php";
 
 require "connection.php";
 
 $tipoAcesso = $_SESSION["tipo"] ?? "Operador";
+$nomeUsuario = $_SESSION["nome_fun"] ?? "Usuário";
 $idFuncionario = (int) $_SESSION["id_fun"];
+
 $mensagem = "";
 $tipoMensagem = "";
 $nome = "";
@@ -151,6 +148,95 @@ $conn->close();
 
     <link rel="stylesheet" href="perfil.css">
 
+    <style>
+        .usuario-logado {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
+        }
+
+        .usuario-icone {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 50%;
+            font-size: 21px;
+        }
+
+        .usuario-informacoes {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .usuario-nome {
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .usuario-tipo {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .botao-suporte {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 28px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            z-index: 1000;
+            transition: 0.2s;
+        }
+
+        .botao-suporte:hover {
+            background: #1e3a8a;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 600px) {
+            .usuario-logado {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .botao-suporte {
+                width: 52px;
+                height: 52px;
+                right: 18px;
+                bottom: 18px;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -222,7 +308,7 @@ $conn->close();
 
             </nav>
 
-            <a href="logar.php" class="sair">
+            <a href="sair.php" class="sair">
                 <span class="icone-menu">↪</span>
                 <span>Sair</span>
             </a>
@@ -231,7 +317,7 @@ $conn->close();
 
         <main class="conteudo">
 
-            <header class="topo">
+            <header class="topo" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
 
                 <div>
                     <span class="subtitulo">CONTA E SEGURANÇA</span>
@@ -239,9 +325,22 @@ $conn->close();
                     <p>Consulte seus dados pessoais e gerencie sua senha.</p>
                 </div>
 
-                <div class="status-conta">
-                    <span class="status-ponto"></span>
-                    Conta ativa
+                <div class="usuario-logado">
+
+                    <div class="usuario-icone">♙</div>
+
+                    <div class="usuario-informacoes">
+
+                        <span class="usuario-nome">
+                            <?= htmlspecialchars($nomeUsuario, ENT_QUOTES, "UTF-8") ?>
+                        </span>
+
+                        <span class="usuario-tipo">
+                            <?= htmlspecialchars($tipoAcesso, ENT_QUOTES, "UTF-8") ?>
+                        </span>
+
+                    </div>
+
                 </div>
 
             </header>
@@ -488,6 +587,10 @@ $conn->close();
         </main>
 
     </div>
+
+    <a href="suporte.php" class="botao-suporte" title="Central de Suporte">
+        ?
+    </a>
 
 </body>
 

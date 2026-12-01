@@ -1,11 +1,7 @@
 
 <?php
-session_start();
 
-if (!isset($_SESSION["id_fun"])) {
-    header("Location: logar.php");
-    exit;
-}
+require_once "proteger.php";
 
 if (($_SESSION["tipo"] ?? "") !== "Operador") {
     header("Location: dashboard.php");
@@ -13,6 +9,9 @@ if (($_SESSION["tipo"] ?? "") !== "Operador") {
 }
 
 require "connection.php";
+
+$tipoAcesso = $_SESSION["tipo"] ?? "Operador";
+$nomeUsuario = $_SESSION["nome_fun"] ?? "Usuário";
 
 $mensagem = "";
 $erros = [];
@@ -56,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $primeiraLinha = fgets($handle);
                 rewind($handle);
 
-                $separador = substr_count((string)$primeiraLinha, ";") >= substr_count((string)$primeiraLinha, ",") ? ";" : ",";
+                $separador = substr_count((string) $primeiraLinha, ";") >= substr_count((string) $primeiraLinha, ",") ? ";" : ",";
 
                 $cabecalho = fgetcsv($handle, 0, $separador, '"', "\\");
 
@@ -84,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         }
 
                         if (count(array_filter($linha, function ($valor) {
-                            return trim((string)$valor) !== "";
+                            return trim((string) $valor) !== "";
                         })) === 0) {
                             continue;
                         }
@@ -95,7 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         }
 
                         $linha = array_map(function ($valor) {
-                            return trim((string)$valor);
+                            return trim((string) $valor);
                         }, $linha);
 
                         $registro = array_combine($colunasEsperadas, $linha);
@@ -126,7 +125,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         if (
                             $registro["quantidade"] !== "" &&
                             ctype_digit($registro["quantidade"]) &&
-                            (int)$registro["quantidade"] > 2147483647
+                            (int) $registro["quantidade"] > 2147483647
                         ) {
                             $erros[] = "Linha $numeroLinha: a quantidade ultrapassa o limite permitido.";
                         }
@@ -164,12 +163,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (
             !$importacao ||
             !isset($importacao["token"]) ||
+            !is_string($tokenRecebido) ||
             !hash_equals($importacao["token"], $tokenRecebido)
         ) {
             $erros[] = "A verificação expirou. Selecione o arquivo novamente.";
             unset($_SESSION["importacao_csv"]);
         } else {
-            $idFuncionario = (int)$_SESSION["id_fun"];
+            $idFuncionario = (int) $_SESSION["id_fun"];
             $nomeArquivo = $importacao["arquivo"];
             $linhas = $importacao["linhas"];
 
@@ -195,7 +195,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $produto = $registro["produto"];
                     $cor = $registro["cor"];
                     $tamanho = $registro["tamanho"];
-                    $quantidade = (int)$registro["quantidade"];
+                    $quantidade = (int) $registro["quantidade"];
 
                     $stmt->bind_param(
                         "isssssssssi",
@@ -235,7 +235,7 @@ if (isset($_SESSION["importacao_csv"]) && $_SERVER["REQUEST_METHOD"] !== "POST")
     unset($_SESSION["importacao_csv"]);
 }
 
-$idFuncionarioLogado = (int)$_SESSION["id_fun"];
+$idFuncionarioLogado = (int) $_SESSION["id_fun"];
 
 $stmtPlanilhas = $conn->prepare(
     "SELECT * FROM planilhas WHERE idFuncionario = ? ORDER BY id_plan DESC"
@@ -245,17 +245,116 @@ $stmtPlanilhas->bind_param("i", $idFuncionarioLogado);
 $stmtPlanilhas->execute();
 
 $resultadoPlanilhas = $stmtPlanilhas->get_result();
+
+function escapar($valor) {
+    return htmlspecialchars((string) ($valor ?? ""), ENT_QUOTES, "UTF-8");
+}
+
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Produção - SIGEP-EPI</title>
+
     <link rel="stylesheet" href="producao.css">
+
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+        .usuario-logado {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
+        }
+
+        .usuario-icone {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 50%;
+            font-size: 21px;
+        }
+
+        .usuario-informacoes {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .usuario-nome {
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .usuario-tipo {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .usuario-logado {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        .botao-suporte {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 28px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            z-index: 1000;
+            transition: 0.2s;
+        }
+
+        .botao-suporte:hover {
+            background: #1e3a8a;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 650px) {
+            .botao-suporte {
+                width: 52px;
+                height: 52px;
+                right: 18px;
+                bottom: 18px;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -265,15 +364,18 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
     <aside class="menu">
 
         <div class="logo">
+
             <div class="icone-logo">⚙</div>
 
             <div class="logo-texto">
                 <h1>SIGEP-EPI</h1>
                 <span>Sistema de Gestão</span>
             </div>
+
         </div>
 
         <nav>
+
             <a href="dashboard.php">
                 <span class="icone-menu">⌂</span>
                 <span>Início</span>
@@ -308,9 +410,10 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
                 <span class="icone-menu">⚙</span>
                 <span>Meu perfil</span>
             </a>
+
         </nav>
 
-        <a href="logar.php" class="sair">
+        <a href="sair.php" class="sair">
             <span class="icone-menu">↪</span>
             <span>Sair</span>
         </a>
@@ -319,33 +422,65 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
 
     <main class="conteudo">
 
-        <header class="cabecalho">
+        <header class="cabecalho" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+
             <div>
                 <h1>Importação de produção</h1>
                 <p>Selecione uma planilha Excel ou CSV e verifique os dados antes de importar para o sistema.</p>
             </div>
+
+            <div class="usuario-logado">
+
+                <div class="usuario-icone">♙</div>
+
+                <div class="usuario-informacoes">
+
+                    <span class="usuario-nome">
+                        <?= escapar($nomeUsuario) ?>
+                    </span>
+
+                    <span class="usuario-tipo">
+                        <?= escapar($tipoAcesso) ?>
+                    </span>
+
+                </div>
+
+            </div>
+
         </header>
 
         <?php if ($mensagem !== ""): ?>
+
             <div class="mensagem sucesso">
-                <?= htmlspecialchars($mensagem) ?>
+                <?= escapar($mensagem) ?>
             </div>
+
         <?php endif; ?>
 
         <?php if (!empty($erros)): ?>
+
             <div class="mensagem erro">
+
                 <strong>Não foi possível aprovar a planilha:</strong>
 
                 <ul>
+
                     <?php foreach (array_slice($erros, 0, 30) as $erro): ?>
-                        <li><?= htmlspecialchars($erro) ?></li>
+
+                        <li><?= escapar($erro) ?></li>
+
                     <?php endforeach; ?>
+
                 </ul>
 
                 <?php if (count($erros) > 30): ?>
+
                     <p>Existem mais <?= count($erros) - 30 ?> erros não exibidos.</p>
+
                 <?php endif; ?>
+
             </div>
+
         <?php endif; ?>
 
         <section class="painel">
@@ -359,7 +494,9 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
             <form method="POST" class="formulario" id="formularioImportacao">
 
                 <input type="hidden" name="acao" value="verificar">
+
                 <input type="hidden" name="conteudo_csv" id="conteudoCsv">
+
                 <input type="hidden" name="nome_arquivo" id="nomeArquivo">
 
                 <label for="arquivo">Arquivo da planilha</label>
@@ -414,22 +551,29 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
 
                 <h2>Planilha aprovada</h2>
 
-                <p><?= count($_SESSION["importacao_csv"]["linhas"]) ?> registros foram verificados.</p>
+                <p>
+                    <?= count($_SESSION["importacao_csv"]["linhas"]) ?> registros foram verificados.
+                </p>
 
                 <p>
                     Arquivo:
-                    <strong><?= htmlspecialchars($_SESSION["importacao_csv"]["arquivo"]) ?></strong>
+                    <strong><?= escapar($_SESSION["importacao_csv"]["arquivo"]) ?></strong>
                 </p>
 
-                <p>Todos os campos obrigatórios foram encontrados e os dados passaram pela verificação.</p>
+                <p>
+                    Todos os campos obrigatórios foram encontrados e os dados passaram pela verificação.
+                </p>
 
                 <form method="POST">
+
                     <input type="hidden" name="acao" value="importar">
-                    <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
+
+                    <input type="hidden" name="token" value="<?= escapar($token) ?>">
 
                     <button type="submit" class="botao-importar">
                         Importar planilha
                     </button>
+
                 </form>
 
             </section>
@@ -445,6 +589,7 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
                 <table>
 
                     <thead>
+
                         <tr>
                             <th>ID</th>
                             <th>Produto</th>
@@ -458,6 +603,7 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
                             <th>Colaborador</th>
                             <th>Data de entrada</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
@@ -467,17 +613,19 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
                             <?php while ($registro = $resultadoPlanilhas->fetch_assoc()): ?>
 
                                 <tr>
-                                    <td><?= htmlspecialchars($registro["id_plan"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["produto"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["descricao"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["tipo"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["cor"] ?? "") ?></td>
-                                    <td><?= htmlspecialchars($registro["tamanho"] ?? "") ?></td>
-                                    <td><?= htmlspecialchars($registro["uni_med"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["quantidade"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["setor"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["colaborador"]) ?></td>
-                                    <td><?= htmlspecialchars($registro["entrada"]) ?></td>
+
+                                    <td><?= escapar($registro["id_plan"]) ?></td>
+                                    <td><?= escapar($registro["produto"]) ?></td>
+                                    <td><?= escapar($registro["descricao"]) ?></td>
+                                    <td><?= escapar($registro["tipo"]) ?></td>
+                                    <td><?= escapar($registro["cor"] ?? "") ?></td>
+                                    <td><?= escapar($registro["tamanho"] ?? "") ?></td>
+                                    <td><?= escapar($registro["uni_med"]) ?></td>
+                                    <td><?= escapar($registro["quantidade"]) ?></td>
+                                    <td><?= escapar($registro["setor"]) ?></td>
+                                    <td><?= escapar($registro["colaborador"]) ?></td>
+                                    <td><?= escapar($registro["entrada"]) ?></td>
+
                                 </tr>
 
                             <?php endwhile; ?>
@@ -485,7 +633,9 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
                         <?php else: ?>
 
                             <tr>
-                                <td colspan="11" class="vazio">Nenhum registro encontrado.</td>
+                                <td colspan="11" class="vazio">
+                                    Nenhum registro encontrado.
+                                </td>
                             </tr>
 
                         <?php endif; ?>
@@ -501,6 +651,10 @@ $resultadoPlanilhas = $stmtPlanilhas->get_result();
     </main>
 
 </div>
+
+<a href="suporte.php" class="botao-suporte" title="Central de Suporte">
+    ?
+</a>
 
 <script>
 const formularioImportacao = document.getElementById("formularioImportacao");

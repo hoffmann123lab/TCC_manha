@@ -1,16 +1,11 @@
 
 <?php
 
-session_start();
-
-if (!isset($_SESSION["id_fun"])) {
-    header("Location: logar.php");
-    exit;
-}
-
+require_once "proteger.php";
 require "connection.php";
 
 $tipoAcesso = $_SESSION["tipo"] ?? "Operador";
+$nomeUsuario = $_SESSION["nome_fun"] ?? "Usuário";
 $idFuncionario = (int) $_SESSION["id_fun"];
 $ehSupervisor = $tipoAcesso === "Supervisor";
 
@@ -129,11 +124,107 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
 <html lang="pt-br">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Análises - SIGEP-EPI</title>
+
     <link rel="stylesheet" href="analises.css">
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        .usuario-logado {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
+        }
+
+        .usuario-icone {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 50%;
+            font-size: 21px;
+        }
+
+        .usuario-informacoes {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .usuario-nome {
+            color: #1e293b;
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .usuario-tipo {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .botao-suporte {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 50%;
+            font-size: 28px;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            z-index: 1000;
+            transition: 0.2s;
+        }
+
+        .botao-suporte:hover {
+            background: #1e3a8a;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 600px) {
+            .usuario-logado {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .botao-suporte {
+                width: 52px;
+                height: 52px;
+                right: 18px;
+                bottom: 18px;
+            }
+        }
+
+    </style>
+
 </head>
 
 <body>
@@ -143,13 +234,16 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
     <aside class="menu">
 
         <div class="logo">
+
             <div class="icone-logo">⚙</div>
 
             <div class="logo-texto">
                 <h1>SIGEP-EPI</h1>
                 <span>Sistema de Gestão</span>
             </div>
+
         </div>
+
         <nav>
 
             <a href="dashboard.php">
@@ -202,7 +296,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
 
         </nav>
 
-        <a href="logar.php" class="sair">
+        <a href="sair.php" class="sair">
             <span class="icone-menu">↪</span>
             <span>Sair</span>
         </a>
@@ -211,9 +305,12 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
 
     <main class="conteudo">
 
-        <header class="topo">
+        <header class="topo" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
+
             <div>
+
                 <span class="subtitulo">GESTÃO E INDICADORES</span>
+
                 <h2>Análises</h2>
 
                 <p>
@@ -221,36 +318,64 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                         ? "Visualização geral dos dados armazenados pela equipe."
                         : "Visualização e comparação dos seus dados armazenados no sistema." ?>
                 </p>
+
             </div>
+
+            <div class="usuario-logado">
+
+                <div class="usuario-icone">
+                    ♙
+                </div>
+
+                <div class="usuario-informacoes">
+
+                    <span class="usuario-nome">
+                        <?= htmlspecialchars($nomeUsuario, ENT_QUOTES, "UTF-8") ?>
+                    </span>
+
+                    <span class="usuario-tipo">
+                        <?= htmlspecialchars($tipoAcesso, ENT_QUOTES, "UTF-8") ?>
+                    </span>
+
+                </div>
+
+            </div>
+
         </header>
 
         <section class="cards">
 
             <div class="card">
+
                 <div class="card-icone azul">▤</div>
 
                 <div class="card-conteudo">
                     <span>Registros armazenados</span>
                     <strong><?= $formatarNumero($totalRegistros) ?></strong>
                 </div>
+
             </div>
 
             <div class="card">
+
                 <div class="card-icone verde">▣</div>
 
                 <div class="card-conteudo">
                     <span>Quantidade total</span>
                     <strong><?= $formatarNumero($totalQuantidade) ?></strong>
                 </div>
+
             </div>
 
             <div class="card">
+
                 <div class="card-icone roxo">▦</div>
 
                 <div class="card-conteudo">
                     <span>Produtos diferentes</span>
                     <strong><?= $formatarNumero($totalProdutos) ?></strong>
                 </div>
+
             </div>
 
         </section>
@@ -258,6 +383,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
         <section class="painel">
 
             <div class="painel-topo">
+
                 <div>
                     <h3>Quantidade por produto</h3>
 
@@ -265,6 +391,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                         Os 10 produtos com maior quantidade registrada.
                     </p>
                 </div>
+
             </div>
 
             <?php if (!empty($produtosGrafico)): ?>
@@ -276,6 +403,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
             <?php else: ?>
 
                 <div class="vazio">
+
                     <div class="vazio-icone">▤</div>
 
                     <h4>Nenhum produto encontrado</h4>
@@ -286,9 +414,11 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                     </p>
 
                     <?php if (!$ehSupervisor): ?>
+
                         <a href="producao.php" class="botao-primario">
                             Ir para Produção
                         </a>
+
                     <?php endif; ?>
 
                 </div>
@@ -340,7 +470,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                                     </span>
 
                                     <span class="texto-setor">
-                                        <?= htmlspecialchars($nomeSetor) ?>
+                                        <?= htmlspecialchars($nomeSetor, ENT_QUOTES, "UTF-8") ?>
                                     </span>
 
                                 </div>
@@ -371,6 +501,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
             <?php else: ?>
 
                 <div class="vazio">
+
                     <div class="vazio-icone">⌂</div>
 
                     <h4>Nenhum setor encontrado</h4>
@@ -379,6 +510,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                         Não existem informações de setores disponíveis
                         para gerar essa análise.
                     </p>
+
                 </div>
 
             <?php endif; ?>
@@ -406,12 +538,16 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                     <table style="width: 100%; border-collapse: collapse; text-align: left;">
 
                         <thead>
+
                             <tr style="background: #f8fafc;">
+
                                 <th style="padding: 14px;">Produto</th>
                                 <th style="padding: 14px;">Cor</th>
                                 <th style="padding: 14px;">Tamanho</th>
                                 <th style="padding: 14px;">Quantidade total</th>
+
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -421,15 +557,15 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                                 <tr style="border-bottom: 1px solid #e2e8f0;">
 
                                     <td style="padding: 14px;">
-                                        <?= htmlspecialchars($produto["produto"]) ?>
+                                        <?= htmlspecialchars($produto["produto"], ENT_QUOTES, "UTF-8") ?>
                                     </td>
 
                                     <td style="padding: 14px;">
-                                        <?= htmlspecialchars($produto["cor"] ?: "-") ?>
+                                        <?= htmlspecialchars($produto["cor"] ?: "-", ENT_QUOTES, "UTF-8") ?>
                                     </td>
 
                                     <td style="padding: 14px;">
-                                        <?= htmlspecialchars($produto["tamanho"] ?: "-") ?>
+                                        <?= htmlspecialchars($produto["tamanho"] ?: "-", ENT_QUOTES, "UTF-8") ?>
                                     </td>
 
                                     <td style="padding: 14px; color: #2563eb; font-weight: bold;">
@@ -464,9 +600,11 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                     </p>
 
                     <?php if (!$ehSupervisor): ?>
+
                         <a href="producao.php" class="botao-primario">
                             Ir para Produção
                         </a>
+
                     <?php endif; ?>
 
                 </div>
@@ -480,6 +618,7 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
             <div class="informacao-icone">i</div>
 
             <div>
+
                 <h3>Sobre as análises</h3>
 
                 <p>
@@ -488,58 +627,90 @@ $maximoSetor = !empty($valoresSetores) ? max($valoresSetores) : 0;
                     acrescenta informações ao histórico, e os gráficos
                     consideram os registros acumulados.
                 </p>
+
             </div>
 
         </section>
 
         <footer class="rodape">
+
             <span><strong>SIGEP-EPI</strong> - Sistema de Gestão</span>
+
             <span>Análises dos registros armazenados</span>
+
         </footer>
 
     </main>
 
 </div>
 
+<a href="suporte.php" class="botao-suporte" title="Central de Suporte">
+    ?
+</a>
+
 <script>
+
 const labelsProdutos = <?= json_encode($labelsProdutos, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
 const valoresProdutos = <?= json_encode($valoresProdutos) ?>;
 
 const elementoGrafico = document.getElementById("graficoProdutos");
 
 if (elementoGrafico && typeof Chart !== "undefined") {
+
     new Chart(elementoGrafico, {
+
         type: "bar",
+
         data: {
+
             labels: labelsProdutos,
+
             datasets: [{
+
                 label: "Quantidade",
                 data: valoresProdutos,
                 backgroundColor: "#2563eb",
                 borderRadius: 6,
                 maxBarThickness: 35
+
             }]
+
         },
+
         options: {
+
             indexAxis: "y",
+
             responsive: true,
+
             maintainAspectRatio: false,
+
             plugins: {
+
                 legend: {
                     display: false
                 }
+
             },
+
             scales: {
+
                 x: {
                     beginAtZero: true
                 }
+
             }
+
         }
+
     });
+
 }
+
 </script>
 
 </body>
+
 </html>
 
 <?php

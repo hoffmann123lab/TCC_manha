@@ -440,3 +440,36 @@ tbody tr:hover {
     font-size: 12px;
     line-height: 1.5;
 }
+.botao-suporte {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 28px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    z-index: 1000;
+    transition: 0.2s;
+}
+
+.botao-suporte:hover {
+    background: #1e3a8a;
+    transform: translateY(-3px);
+}
+
+@media (max-width: 650px) {
+    .botao-suporte {
+        width: 52px;
+        height: 52px;
+        right: 18px;
+        bottom: 18px;
+    }
+}
