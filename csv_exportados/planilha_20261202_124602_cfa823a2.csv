@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Capacete de segurança";"Capacete com jugular para proteção da cabeça";"Proteção da cabeça";Amarelo;Único;unidade;18;Construção;"Carlos Mendes"
+"Luva de proteção";"Luva de segurança para atividades gerais";"Proteção das mãos";Azul;G;par;32;Manutenção;"Mariana Souza"
+"Óculos de segurança";"Óculos incolor contra impactos";"Proteção dos olhos";Incolor;Único;unidade;45;Produção;"João Oliveira"
+"Botina de segurança";"Calçado de segurança com biqueira";"Proteção dos pés";Preto;42;par;27;Expedição;"Ana Costa"
+"Protetor auricular";"Protetor auditivo tipo plug";"Proteção auditiva";Laranja;Único;unidade;60;Produção;"Pedro Almeida"
+"Respirador descartável";"Máscara respiratória para particulados";"Proteção respiratória";Branco;Único;unidade;14;Pintura;"Lucas Ferreira"
+"Avental de proteção";"Avental impermeável para atividades operacionais";"Proteção do tronco";Azul;M;unidade;38;Limpeza;"Beatriz Lima"
+"Luva térmica";"Luva para proteção contra calor";"Proteção das mãos";Cinza;M;par;22;Manutenção;"Rafael Santos"

@@ -163,7 +163,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <title>Cadastro - SIGEP-EPI</title>
 
-    <link rel="stylesheet" href="cadastro.css">
+    <link rel="stylesheet" href="cadastro.css?v=2">
 
 </head>
 
@@ -277,7 +277,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                         <label for="senha">Senha</label>
 
-                        <div class="input-container">
+                        <div class="input-container senha-container">
 
                             <span class="campo-icone">♢</span>
 
@@ -291,6 +291,31 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 required
                             >
 
+                            <button
+                                type="button"
+                                class="botao-visualizar"
+                                id="visualizarSenha"
+                                aria-label="Mostrar senha"
+                                aria-pressed="false"
+                                title="Mostrar senha"
+                            >
+
+                                <svg
+                                    id="iconeSenha"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <rect x="4" y="10" width="16" height="11" rx="2"/>
+                                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                                </svg>
+
+                            </button>
+
                         </div>
 
                     </div>
@@ -301,7 +326,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             Confirmar senha
                         </label>
 
-                        <div class="input-container">
+                        <div class="input-container senha-container">
 
                             <span class="campo-icone">♢</span>
 
@@ -314,6 +339,31 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 minlength="8"
                                 required
                             >
+
+                            <button
+                                type="button"
+                                class="botao-visualizar"
+                                id="visualizarConfirmarSenha"
+                                aria-label="Mostrar senha"
+                                aria-pressed="false"
+                                title="Mostrar senha"
+                            >
+
+                                <svg
+                                    id="iconeConfirmarSenha"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <rect x="4" y="10" width="16" height="11" rx="2"/>
+                                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                                </svg>
+
+                            </button>
 
                         </div>
 
@@ -347,6 +397,66 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </section>
 
     </main>
+
+    <script>
+        function configurarVisualizacaoSenha(idCampo, idBotao, idIcone) {
+
+            const campoSenha = document.getElementById(idCampo);
+            const botaoVisualizar = document.getElementById(idBotao);
+            const iconeSenha = document.getElementById(idIcone);
+
+            botaoVisualizar.addEventListener("click", function() {
+
+                const senhaVisivel = campoSenha.type === "text";
+
+                campoSenha.type = senhaVisivel ? "password" : "text";
+
+                botaoVisualizar.setAttribute(
+                    "aria-pressed",
+                    String(!senhaVisivel)
+                );
+
+                botaoVisualizar.setAttribute(
+                    "aria-label",
+                    senhaVisivel ? "Mostrar senha" : "Ocultar senha"
+                );
+
+                botaoVisualizar.title = senhaVisivel
+                    ? "Mostrar senha"
+                    : "Ocultar senha";
+
+                if (senhaVisivel) {
+
+                    iconeSenha.innerHTML = `
+                        <rect x="4" y="10" width="16" height="11" rx="2"/>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    `;
+
+                } else {
+
+                    iconeSenha.innerHTML = `
+                        <rect x="4" y="10" width="16" height="11" rx="2"/>
+                        <path d="M8 10V7a4 4 0 0 1 7.5-2"/>
+                    `;
+
+                }
+
+            });
+
+        }
+
+        configurarVisualizacaoSenha(
+            "senha",
+            "visualizarSenha",
+            "iconeSenha"
+        );
+
+        configurarVisualizacaoSenha(
+            "confirmar_senha",
+            "visualizarConfirmarSenha",
+            "iconeConfirmarSenha"
+        );
+    </script>
 
 </body>
 

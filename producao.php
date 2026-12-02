@@ -38,9 +38,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $conteudoCsv = $_POST["conteudo_csv"] ?? "";
         $nomeArquivo = basename($_POST["nome_arquivo"] ?? "");
+        $extensao = strtolower(pathinfo($nomeArquivo, PATHINFO_EXTENSION));
 
-        if ($conteudoCsv === "" || $nomeArquivo === "") {
-            $erros[] = "Selecione um arquivo Excel ou CSV válido.";
+        if ($extensao !== "xlsx") {
+            $erros[] = "Formato não aceito. Selecione somente um arquivo Excel (.xlsx).";
+        } elseif ($conteudoCsv === "" || $nomeArquivo === "") {
+            $erros[] = "Selecione um arquivo Excel válido.";
         } elseif (strlen($conteudoCsv) > 10 * 1024 * 1024) {
             $erros[] = "O conteúdo convertido ultrapassa o limite de 10 MB.";
         } else {
@@ -173,8 +176,53 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $nomeArquivo = $importacao["arquivo"];
             $linhas = $importacao["linhas"];
 
+            $caminhoCsv = "";
+            $csvCriado = false;
+            $transacaoIniciada = false;
+
             try {
+                $pastaCsv = __DIR__ . DIRECTORY_SEPARATOR . "csv_exportados";
+
+                if (!is_dir($pastaCsv)) {
+                    if (!mkdir($pastaCsv, 0755, true) && !is_dir($pastaCsv)) {
+                        throw new Exception("Não foi possível criar a pasta de arquivos CSV.");
+                    }
+                }
+
+                $nomeCsv = "planilha_" . date("Ymd_His") . "_" . bin2hex(random_bytes(4)) . ".csv";
+                $caminhoCsv = $pastaCsv . DIRECTORY_SEPARATOR . $nomeCsv;
+
+                $arquivoCsv = fopen($caminhoCsv, "wb");
+
+                if (!$arquivoCsv) {
+                    throw new Exception("Não foi possível criar o arquivo CSV.");
+                }
+
+                fwrite($arquivoCsv, "\xEF\xBB\xBF");
+
+                if (!fputcsv($arquivoCsv, $colunasEsperadas, ";", '"', "\\")) {
+                    fclose($arquivoCsv);
+                    throw new Exception("Não foi possível escrever os cabeçalhos do arquivo CSV.");
+                }
+
+                foreach ($linhas as $registro) {
+                    $dadosCsv = [];
+
+                    foreach ($colunasEsperadas as $coluna) {
+                        $dadosCsv[] = $registro[$coluna] ?? "";
+                    }
+
+                    if (!fputcsv($arquivoCsv, $dadosCsv, ";", '"', "\\")) {
+                        fclose($arquivoCsv);
+                        throw new Exception("Não foi possível converter todos os registros para CSV.");
+                    }
+                }
+
+                fclose($arquivoCsv);
+                $csvCriado = true;
+
                 $conn->begin_transaction();
+                $transacaoIniciada = true;
 
                 $sql = "INSERT INTO planilhas
                     (idFuncionario, descricao, tipo, uni_med, colaborador, setor, nome_plan, produto, cor, tamanho, quantidade, entrada)
@@ -219,13 +267,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 $stmt->close();
                 $conn->commit();
+                $transacaoIniciada = false;
 
                 unset($_SESSION["importacao_csv"]);
 
-                $mensagem = count($linhas) . " registros foram importados com sucesso!";
+                $_SESSION["ultimo_csv"] = [
+                    "arquivo" => $nomeCsv,
+                    "url" => "csv_exportados/" . $nomeCsv
+                ];
+
+                $mensagem = count($linhas) . " registros foram importados com sucesso! O arquivo CSV também foi criado.";
             } catch (Exception $e) {
-                $conn->rollback();
-                $erros[] = "Erro ao salvar no banco: " . $e->getMessage();
+                if ($transacaoIniciada) {
+                    $conn->rollback();
+                }
+
+                if ($csvCriado && $caminhoCsv !== "" && file_exists($caminhoCsv)) {
+                    unlink($caminhoCsv);
+                }
+
+                $erros[] = "Erro ao concluir a importação: " . $e->getMessage();
             }
         }
     }
@@ -311,6 +372,45 @@ function escapar($valor) {
         .usuario-tipo {
             color: #64748b;
             font-size: 12px;
+        }
+
+        .aviso-powerbi {
+            margin-top: 22px;
+            padding: 18px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid #2563eb;
+            border-radius: 10px;
+            color: #1e3a5f;
+            line-height: 1.6;
+        }
+
+        .aviso-powerbi h3 {
+            margin-bottom: 7px;
+            font-size: 16px;
+        }
+
+        .aviso-powerbi p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .download-csv {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 11px 16px;
+            background: #2563eb;
+            color: #ffffff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .download-csv:hover {
+            background: #1d4ed8;
         }
 
         @media (max-width: 600px) {
@@ -426,7 +526,7 @@ function escapar($valor) {
 
             <div>
                 <h1>Importação de produção</h1>
-                <p>Selecione uma planilha Excel ou CSV e verifique os dados antes de importar para o sistema.</p>
+                <p>Selecione uma planilha Excel, verifique os dados e importe para o sistema.</p>
             </div>
 
             <div class="usuario-logado">
@@ -453,6 +553,42 @@ function escapar($valor) {
 
             <div class="mensagem sucesso">
                 <?= escapar($mensagem) ?>
+            </div>
+
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION["ultimo_csv"])): ?>
+
+            <div class="painel">
+
+                <h2>Arquivo CSV gerado</h2>
+
+                <p class="descricao">
+                    A cópia convertida da planilha importada está pronta para baixar.
+                </p>
+
+                <p>
+                    Arquivo:
+                    <strong><?= escapar($_SESSION["ultimo_csv"]["arquivo"]) ?></strong>
+                </p>
+
+                <a
+                    href="<?= escapar($_SESSION["ultimo_csv"]["url"]) ?>"
+                    class="download-csv"
+                    download
+                >
+                    ↓ Baixar arquivo CSV
+                </a>
+
+                <div class="aviso-powerbi">
+                    <h3>Utilize também no Power BI</h3>
+                    <p>
+                        Se preferir, você pode baixar esse arquivo CSV e utilizá-lo no Power BI.
+                        Basta importar o arquivo no programa para criar gráficos, indicadores e análises
+                        com os dados da planilha.
+                    </p>
+                </div>
+
             </div>
 
         <?php endif; ?>
@@ -488,7 +624,8 @@ function escapar($valor) {
             <h2>Selecionar planilha</h2>
 
             <p class="descricao">
-                Selecione um arquivo Excel (.xlsx ou .xls) ou CSV. O sistema converterá os dados no navegador e verificará os campos antes de permitir a importação.
+                São aceitos somente arquivos Excel (.xlsx).
+                Depois da importação, o sistema cria automaticamente uma cópia convertida para CSV.
             </p>
 
             <form method="POST" class="formulario" id="formularioImportacao">
@@ -504,13 +641,14 @@ function escapar($valor) {
                 <input
                     type="file"
                     id="arquivo"
-                    accept=".xlsx,.xls,.csv"
+                    accept=".xlsx"
                     required
                     <?= $dadosVerificados ? "disabled" : "" ?>
                 >
 
                 <p class="ajuda" id="ajudaArquivo">
-                    Formatos aceitos: Excel (.xlsx, .xls) e CSV. Tamanho máximo: 10 MB.
+                    Formato aceito: Excel (.xlsx). Tamanho máximo: 10 MB.
+                    Arquivos CSV não são aceitos como entrada.
                 </p>
 
                 <button type="submit" id="botaoVerificar" <?= $dadosVerificados ? "disabled" : "" ?>>
@@ -518,6 +656,15 @@ function escapar($valor) {
                 </button>
 
             </form>
+
+            <div class="aviso-powerbi">
+                <h3>Compatibilidade com Power BI</h3>
+                <p>
+                    Cada planilha Excel importada também gera um arquivo CSV automaticamente.
+                    Se preferir, você pode baixar esse arquivo e utilizá-lo no Power BI para criar
+                    gráficos, indicadores e relatórios.
+                </p>
+            </div>
 
             <div class="campos">
 
@@ -670,7 +817,15 @@ formularioImportacao.addEventListener("submit", async function(evento) {
     const arquivo = campoArquivo.files[0];
 
     if (!arquivo) {
-        alert("Selecione uma planilha para continuar.");
+        alert("Selecione uma planilha Excel para continuar.");
+        return;
+    }
+
+    const extensao = arquivo.name.split(".").pop().toLowerCase();
+
+    if (extensao !== "xlsx") {
+        alert("Formato não aceito. O sistema permite somente arquivos Excel (.xlsx).");
+        campoArquivo.value = "";
         return;
     }
 
@@ -684,33 +839,24 @@ formularioImportacao.addEventListener("submit", async function(evento) {
     ajudaArquivo.textContent = "Lendo e preparando os dados da planilha...";
 
     try {
-        let conteudoCsv = "";
-        const extensao = arquivo.name.split(".").pop().toLowerCase();
-
-        if (extensao === "csv") {
-            conteudoCsv = await arquivo.text();
-        } else if (extensao === "xlsx" || extensao === "xls") {
-            if (typeof XLSX === "undefined") {
-                throw new Error("Não foi possível carregar o conversor Excel. Verifique sua conexão com a internet e tente novamente.");
-            }
-
-            const dadosArquivo = await arquivo.arrayBuffer();
-            const pastaTrabalho = XLSX.read(dadosArquivo, { type: "array" });
-            const primeiraAba = pastaTrabalho.SheetNames[0];
-
-            if (!primeiraAba) {
-                throw new Error("O arquivo Excel não possui uma aba com dados.");
-            }
-
-            const planilha = pastaTrabalho.Sheets[primeiraAba];
-
-            conteudoCsv = XLSX.utils.sheet_to_csv(planilha, {
-                FS: ";",
-                RS: "\r\n"
-            });
-        } else {
-            throw new Error("Formato não aceito. Selecione um arquivo .xlsx, .xls ou .csv.");
+        if (typeof XLSX === "undefined") {
+            throw new Error("Não foi possível carregar o conversor Excel. Verifique sua conexão com a internet e tente novamente.");
         }
+
+        const dadosArquivo = await arquivo.arrayBuffer();
+        const pastaTrabalho = XLSX.read(dadosArquivo, { type: "array" });
+        const primeiraAba = pastaTrabalho.SheetNames[0];
+
+        if (!primeiraAba) {
+            throw new Error("O arquivo Excel não possui uma aba com dados.");
+        }
+
+        const planilha = pastaTrabalho.Sheets[primeiraAba];
+
+        const conteudoCsv = XLSX.utils.sheet_to_csv(planilha, {
+            FS: ";",
+            RS: "\r\n"
+        });
 
         if (!conteudoCsv.trim()) {
             throw new Error("A planilha está vazia.");
@@ -731,7 +877,7 @@ formularioImportacao.addEventListener("submit", async function(evento) {
         botaoVerificar.disabled = false;
         botaoVerificar.textContent = "Verificar planilha";
 
-        ajudaArquivo.textContent = "Formatos aceitos: Excel (.xlsx, .xls) e CSV. Tamanho máximo: 10 MB.";
+        ajudaArquivo.textContent = "Formato aceito: Excel (.xlsx). Tamanho máximo: 10 MB.";
     }
 });
 </script>

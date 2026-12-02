@@ -386,3 +386,45 @@ body {
         transition-duration: 0.01ms !important;
     }
 }
+.senha-container {
+    position: relative;
+}
+
+.senha-container input {
+    padding-right: 48px;
+}
+
+.botao-visualizar {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    background: transparent;
+    color: #4263d5;
+    cursor: pointer;
+    padding: 3px;
+    z-index: 2;
+}
+
+.botao-visualizar:hover {
+    color: #172b68;
+}
+
+.botao-visualizar svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+}
+
+.botao-visualizar:focus-visible {
+    outline: 2px solid #7890ed;
+    outline-offset: 2px;
+    border-radius: 5px;
+}
