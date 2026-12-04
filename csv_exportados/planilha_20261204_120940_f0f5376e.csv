@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Colete refletivo";"Aumenta a visibilidade";Vestimenta;Laranja;G;un;20;Logística;"Diego Santos"
+"Luva de proteção";"Proteção contra abrasão";Luva;Cinza;M;par;15;Logística;"Aline Barros"
+"Calçado de segurança";"Proteção dos pés";Calçado;Preto;41;par;9;Logística;"Diego Santos"
+"Cinta ergonômica";"Apoio em atividades de movimentação";Ergonômico;Preto;G;un;4;Logística;"Bruno Carvalho"
+"Capacete de segurança";"Proteção da cabeça";Capacete;Azul;Único;un;11;Logística;"Aline Barros"
+"Protetor auricular";"Redução de ruído";Auditivo;Amarelo;Único;un;28;Logística;"Bruno Carvalho"
+"Óculos de proteção";"Proteção dos olhos";Óculos;Incolor;Único;un;13;Logística;"Diego Santos"
+"Luva anticorte";"Proteção contra cortes";Luva;Preto;G;par;6;Logística;"Aline Barros"

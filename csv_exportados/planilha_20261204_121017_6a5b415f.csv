@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Luva de PVC";"Proteção das mãos";Luva;Verde;G;par;16;Limpeza;"Patrícia Gomes"
+"Bota impermeável";"Proteção dos pés";Calçado;Preto;38;par;7;Limpeza;"Eduardo Silva"
+"Óculos de proteção";"Proteção contra respingos";Óculos;Incolor;Único;un;12;Limpeza;"Patrícia Gomes"
+"Avental impermeável";"Proteção do corpo";Vestimenta;Azul;M;un;10;Limpeza;"Renata Oliveira"
+"Máscara PFF2";"Proteção respiratória";Respiratório;Branco;Único;un;3;Limpeza;"Eduardo Silva"
+"Protetor facial";"Proteção da face";Facial;Transparente;Único;un;6;Limpeza;"Renata Oliveira"
+"Luva nitrílica";"Proteção das mãos";Luva;Azul;M;par;20;Limpeza;"Patrícia Gomes"
+"Calçado antiderrapante";"Proteção dos pés";Calçado;Preto;40;par;5;Limpeza;"Eduardo Silva"

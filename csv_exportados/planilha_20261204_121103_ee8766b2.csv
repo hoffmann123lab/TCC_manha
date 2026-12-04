@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Capacete de segurança";"Proteção da cabeça";Capacete;Amarelo;Único;un;18;Construção;"Marcos Almeida"
+"Óculos de proteção";"Proteção contra partículas";Óculos;Incolor;Único;un;24;Construção;"Ana Ribeiro"
+"Luva de raspa";"Proteção das mãos";Luva;Cinza;G;par;12;Construção;"João Martins"
+"Botina de segurança";"Calçado com biqueira";Calçado;Preto;42;par;8;Construção;"Carlos Souza"
+"Protetor auricular";"Redução de ruído";Auditivo;Amarelo;Único;un;35;Construção;"Beatriz Lima"
+"Cinto paraquedista";"Proteção contra quedas";Altura;Laranja;M;un;6;Construção;"Pedro Costa"
+"Talabarte duplo";"Conexão para sistema de altura";Altura;Preto;Único;un;7;Construção;"Lucas Ferreira"
+"Máscara PFF2";"Proteção respiratória";Respiratório;Branco;Único;un;40;Construção;"Marcos Almeida"

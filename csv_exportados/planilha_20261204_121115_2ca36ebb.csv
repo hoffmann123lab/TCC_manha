@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Colete refletivo";"Colete de alta visibilidade";"Proteção do tronco";Amarelo;M;unidade;22;Expedição;"Eduardo Costa"
+"Luva de proteção";"Luva para movimentação de materiais";"Proteção das mãos";Cinza;G;par;30;Expedição;"Amanda Silva"
+"Calçado de segurança";"Calçado de segurança";"Proteção dos pés";Preta;41;par;4;Expedição;"Thiago Oliveira"
+"Óculos de proteção";"Óculos incolor";"Proteção dos olhos";Incolor;Único;unidade;13;Expedição;"Leticia Ramos"
+"Capacete de segurança";"Capacete para proteção da cabeça";"Proteção da cabeça";Branco;Único;unidade;9;Expedição;"Mateus Ribeiro"
+"Protetor auricular";"Protetor auricular tipo concha";"Proteção auditiva";Azul;Único;unidade;6;Expedição;"Nicolas Pereira"
+"Cinta ergonômica";"Acessório de suporte conforme orientação ocupacional";"Proteção do tronco";Preta;G;unidade;5;Expedição;"Helena Souza"
+"Luva anticorte";"Luva para proteção contra cortes";"Proteção das mãos";Verde;M;par;17;Expedição;"Arthur Mendes"

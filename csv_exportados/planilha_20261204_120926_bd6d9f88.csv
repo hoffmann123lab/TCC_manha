@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Máscara de solda";"Proteção dos olhos e face";Facial;Preto;Único;un;8;Soldagem;"André Martins"
+"Luva de raspa";"Proteção contra calor e abrasão";Luva;Marrom;G;par;14;Soldagem;"Sofia Castro"
+"Avental de raspa";"Proteção do tronco";Vestimenta;Marrom;G;un;5;Soldagem;"André Martins"
+"Perneira de raspa";"Proteção das pernas";Vestimenta;Marrom;Único;par;7;Soldagem;"Tiago Lopes"
+"Mangote de raspa";"Proteção dos braços";Vestimenta;Marrom;Único;par;9;Soldagem;"Sofia Castro"
+Respirador;"Proteção respiratória";Respiratório;Cinza;Único;un;4;Soldagem;"Tiago Lopes"
+"Botina de segurança";"Proteção dos pés";Calçado;Preto;43;par;10;Soldagem;"André Martins"
+"Protetor auricular";"Redução de ruído";Auditivo;Amarelo;Único;un;2;Soldagem;"Sofia Castro"

@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Luva isolante";"Luva para atividades elétricas conforme procedimento";"Proteção das mãos";Preta;M;par;7;Manutenção;"Rafael Nunes"
+"Óculos ampla visão";"Óculos de proteção com vedação";"Proteção dos olhos";Incolor;Único;unidade;11;Manutenção;"Camila Dias"
+"Capacete de segurança";"Capacete para proteção da cabeça";"Proteção da cabeça";Azul;Único;unidade;3;Manutenção;"Bruno Alves"
+"Protetor facial";"Protetor facial para atividades compatíveis";"Proteção do rosto";Transparente;Único;unidade;5;Manutenção;"Larissa Melo"
+"Botina de segurança";"Calçado de segurança";"Proteção dos pés";Preta;42;par;10;Manutenção;"Felipe Souza"
+"Respirador semifacial";"Respirador reutilizável";"Proteção respiratória";Cinza;M;unidade;2;Manutenção;"Isabela Rocha"
+"Luva de vaqueta";"Luva de proteção para manuseio";"Proteção das mãos";Natural;G;par;14;Manutenção;"Gabriel Lima"
+"Colete refletivo";"Colete de alta visibilidade";"Proteção do tronco";Laranja;G;unidade;16;Manutenção;"Sofia Martins"

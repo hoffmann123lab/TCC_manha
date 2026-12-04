@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+Jaleco;"Proteção do tronco";Vestimenta;Branco;M;un;14;Laboratório;"Camila Rocha"
+"Óculos ampla visão";"Proteção dos olhos";Óculos;Incolor;Único;un;9;Laboratório;"Felipe Nunes"
+"Luva nitrílica";"Proteção contra agentes químicos";Luva;Azul;M;caixa;6;Laboratório;"Camila Rocha"
+"Máscara PFF2";"Proteção respiratória";Respiratório;Branco;Único;un;22;Laboratório;"Isabela Mendes"
+"Protetor facial";"Proteção da face";Facial;Transparente;Único;un;5;Laboratório;"Rafael Alves"
+"Avental impermeável";"Proteção contra respingos";Vestimenta;Azul;G;un;11;Laboratório;"Felipe Nunes"
+"Calçado fechado";"Proteção dos pés";Calçado;Branco;39;par;13;Laboratório;"Isabela Mendes"
+"Luva térmica";"Proteção contra calor";Luva;Cinza;M;par;4;Laboratório;"Rafael Alves"

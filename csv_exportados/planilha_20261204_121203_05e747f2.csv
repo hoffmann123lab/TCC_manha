@@ -1,0 +1,9 @@
+﻿produto;descricao;tipo;cor;tamanho;unidade;quantidade;setor;colaborador
+"Luva nitrílica";"Luva de proteção para atividades gerais";"Proteção das mãos";Azul;M;par;35;Produção;"Ana Souza"
+"Óculos de proteção";"Óculos incolor contra partículas";"Proteção dos olhos";Incolor;Único;unidade;18;Produção;"Carlos Lima"
+"Protetor auricular";"Protetor auricular tipo plug";"Proteção auditiva";Laranja;Único;unidade;4;Produção;"Mariana Alves"
+"Botina de segurança";"Calçado de segurança com biqueira";"Proteção dos pés";Preta;40;par;12;Produção;"João Mendes"
+"Máscara descartável";"Máscara para proteção contra poeiras";"Proteção respiratória";Branca;Único;unidade;50;Produção;"Beatriz Rocha"
+"Capacete de segurança";"Capacete para proteção da cabeça";"Proteção da cabeça";Amarelo;Único;unidade;8;Produção;"Pedro Costa"
+"Luva de raspa";"Luva para atividades com abrasão";"Proteção das mãos";Cinza;G;par;6;Produção;"Lucas Martins"
+"Avental de PVC";"Avental impermeável";"Proteção do tronco";Branco;G;unidade;9;Produção;"Julia Ferreira"

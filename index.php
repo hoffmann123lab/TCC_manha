@@ -171,7 +171,7 @@ session_start();
                     <h3>Importação</h3>
 
                     <p>
-                        O usuário seleciona uma planilha CSV com os
+                        O usuário seleciona uma planilha do Excel com os
                         dados dos equipamentos. O sistema verifica
                         os campos obrigatórios antes da importação.
                     </p>

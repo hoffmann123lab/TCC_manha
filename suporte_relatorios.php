@@ -266,6 +266,12 @@ $duvidas = [
 
             </header>
 
+            <div class="voltar-suporte">
+                <a href="suporte.php">
+                    ← Voltar para a Central de Suporte
+                </a>
+            </div>
+
             <section class="boas-vindas">
 
                 <div class="boas-vindas-icone">▧</div>
@@ -748,13 +754,6 @@ $duvidas = [
             </section>
 
             <div style="margin-top: 25px;">
-
-                <a
-                    href="suporte.php"
-                    style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; background: #1e3a5f; color: #ffffff; border-radius: 8px; text-decoration: none; font-weight: 600;"
-                >
-                    ← Voltar para Central de Suporte
-                </a>
 
             </div>
 
